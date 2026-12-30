@@ -1,0 +1,41 @@
+# The changelog check of every released scanii repository (changelog/README.md). An organization
+# ruleset requires this workflow in those repositories, so none of them carries a copy of it.
+name: changelog
+
+on: pull_request
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  changelog:
+    name: changelog
+    # This repository has no changelog of its own; test.yml covers the checker.
+    if: github.repository != 'scanii/.github'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The merge commit, as it would land. Nothing in it is run: the checker only reads it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: repo
+          fetch-depth: 0 # the tags say which entries are released
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: scanii/.github
+          ref: main
+          path: checker
+          persist-credentials: false
+      # Read now rather than from the event, so that re-running the check sees a new label or title.
+      - name: Read the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$RUNNER_TEMP/pr.json"
+      - name: Check the changelog
+        working-directory: checker/changelog
+        env:
+          GOTOOLCHAIN: local
+        run: go run . -dir "$GITHUB_WORKSPACE/repo" -pr "$RUNNER_TEMP/pr.json"
