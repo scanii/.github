@@ -105,6 +105,9 @@ func parse(text string) changelog {
 				problem("line %d: %q is not a \"## [X.Y.Z]\" or \"## [Unreleased]\" heading", i+1, line)
 			}
 		case cur == nil:
+		case strings.HasPrefix(line, "### ") && !sectionHeading.MatchString(line):
+			section, item = "", -1
+			problem("line %d: a \"###\" heading with no name", i+1)
 		case sectionHeading.MatchString(line):
 			section, item = sectionHeading.FindStringSubmatch(line)[1], -1
 			if cur.version == "" && !slices.Contains(sections, section) {

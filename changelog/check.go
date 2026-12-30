@@ -15,7 +15,8 @@ const (
 	botBranch     = "grumpy/"
 )
 
-// file is one path a pull request changes, before and after it ("" where it does not exist).
+// file is one path a pull request changes. before and after are its contents, "" where it does not
+// exist; only a version file's are read.
 type file struct {
 	path, before, after string
 }
@@ -66,10 +67,21 @@ func ships(p string) bool {
 
 var versionWord = regexp.MustCompile(`(?i)version`)
 
+// versionFile says whether a path is one the release reads a repository's version from. A README's
+// install snippet is not: a change to it ships.
+func versionFile(p string) bool {
+	switch base := path.Base(p); base {
+	case "package.json", "package-lock.json", "pyproject.toml", "Cargo.toml", "version.rb", "_version.py", "ScaniiClient.php":
+		return true
+	default:
+		return strings.HasSuffix(base, ".csproj")
+	}
+}
+
 // versionOnly says whether a file changed only in its version line moving from one release to the
 // next, as in a pull request that prepares a release. That ships nothing by itself.
 func versionOnly(f file, from, to string) bool {
-	if from == "" || to == "" || f.before == "" {
+	if !versionFile(f.path) || from == "" || to == "" || f.before == "" {
 		return false
 	}
 	a, b := strings.Split(f.before, "\n"), strings.Split(f.after, "\n")

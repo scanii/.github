@@ -70,6 +70,8 @@ func TestCheck(t *testing.T) {
 		"history corrected on purpose":   {labelled, nil, base, strings.Replace(base, "Everything", "All", 1), ""},
 		"a release":                      {pr, []file{bump}, with("### Fixed\n\n- A bug (#9)."), prepared, ""},
 		"a release with [Unreleased]":    {pr, []file{bump}, base, strings.Replace(prepared, "## [Unreleased]", "## [Unreleased]\n\n### Fixed\n\n- Y (#8).", 1), "while 1.1.1 is prepared"},
+		"a release and its README":       {pr, []file{bump, {"README.md", "version 1.1.0", "version 1.1.1"}}, with("### Fixed\n\n- A bug (#8)."), strings.Replace(prepared, "#9", "#8", 1), "(README.md)"},
+		"a nameless heading":             {pr, []file{bump}, with("### Fixed\n\n- A bug (#9)."), strings.Replace(prepared, "- A bug (#9).", "- A bug (#9).\n\n###  ", 1), "heading with no name"},
 		"a CRLF changelog":               {pr, code, strings.ReplaceAll(base, "\n", "\r\n"), strings.ReplaceAll(with("### Fixed\n\n- A bug (#9)."), "\n", "\r\n"), ""},
 		"a link reference in Unreleased": {pr, nil, "", "## [Unreleased]\n\n[Unreleased]: https://example.com\n", ""},
 	} {
@@ -94,7 +96,7 @@ func TestVersionOnly(t *testing.T) {
 		"another version":       {"version = \"1.1.0\"\n", "version = \"3.0.0\"\n", false},
 		"a dependency the same": {"\"left-pad\": \"1.1.0\"\n", "\"left-pad\": \"1.1.1\"\n", false},
 	} {
-		if got := versionOnly(file{"x", tc.before, tc.after}, "1.1.0", "1.1.1"); got != tc.want {
+		if got := versionOnly(file{"Cargo.toml", tc.before, tc.after}, "1.1.0", "1.1.1"); got != tc.want {
 			t.Errorf("%s: got %v", name, got)
 		}
 	}

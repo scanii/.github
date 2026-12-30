@@ -90,9 +90,11 @@ func run(dir, prFile string) ([]string, error) {
 		if n == "" || !ships(n) {
 			continue
 		}
-		f, err := read(n)
-		if err != nil {
-			return nil, err
+		f := file{path: n}
+		if versionFile(n) {
+			if f, err = read(n); err != nil {
+				return nil, err
+			}
 		}
 		files = append(files, f)
 	}

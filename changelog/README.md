@@ -35,6 +35,16 @@ changelog unreleasable fails the `changelog` check instead of holding up the nex
 If a pull request changes nothing for users, or corrects a released entry on purpose, label it
 `no-changelog`. After changing a label or the title, re-run the check: it reads both again.
 
+A pull request that prepares a version (its `## [X.Y.Z]` entry and the version files) needs no line
+of its own, unless it changes anything else users get, such as a README's install snippet.
+
+## What it relies on and leaves out
+
+- It judges the pull request as merged when it ran, so it relies on branches having to be up to date
+  before they merge: after a release, an older pull request's line can land in the released entry.
+- It does not judge the release's version: a prepared version that does not match the changes, or a
+  breaking change, still waits for a person.
+
 ## Changing the check
 
 `parse.go` and the path list in `check.go` follow the release automation, which reads the same
